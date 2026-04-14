@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity History | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <div id="historyList"></div>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link" data-path="index.html">
+                    <i class="ph ph-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" data-path="dashboard.html">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="compose.html" class="nav-link" data-path="compose.html">
+                    <i class="ph ph-pen-nib"></i>
+                    <span>Compose</span>
+                </a>
+                <a href="bulksend.html" class="nav-link" data-path="bulksend.html">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                    <span>Bulk Send</span>
+                </a>
+                <a href="history.html" class="nav-link active" data-path="history.html">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </a>
+                <a href="about.html" class="nav-link" data-path="about.html">
+                    <i class="ph ph-info"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="nav-link icon-btn" aria-label="Toggle Theme">
+                    <i class="ph ph-sun" id="themeIcon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <a href="account.html" class="nav-link" data-path="account.html">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Account</span>
+                </a>
+                <a href="#" onclick="logout(); return false;" class="nav-link">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="mobile-header mobile-only">
+                <button id="openSidebar" class="icon-btn" aria-label="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </header>
+
+            <section class="view-section animate-fadeIn">
+                <header class="view-header"
+                    style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <h2>Activity History</h2>
+                        <p class="text-muted">Track your recent emails and bulk campaigns.</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button id="clearHistoryBtn" class="btn btn-secondary btn-sm">
+                            <i class="ph ph-trash"></i> Clear History
+                        </button>
+                    </div>
+                </header>
+
+                <div class="glass-card" style="padding: 0; overflow: hidden;">
+                    <div
+                        style="padding: 20px; border-bottom: 1px solid var(--border-glass); display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,0.1);">
+                        <div style="position: relative; flex: 1;">
+                            <i class="ph ph-magnifying-glass"
+                                style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                            <input type="text" id="historySearch" class="form-input" placeholder="Search activities..."
+                                style="padding-left: 40px; width: 100%;">
+                        </div>
+                        <select id="historyFilter" class="form-input" style="width: 180px;">
+                            <option value="all">All Activities</option>
+                            <option value="single">Single Emails</option>
+                            <option value="bulk">Bulk Campaigns</option>
+                        </select>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table class="history-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-glass);">
+                                    <th
+                                        style="text-align: left; padding: 16px 24px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">
+                                        Date & Time</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 24px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">
+                                        Activity</th>
+                                    <th
+                                        style="text-align: left; padding: 16px 24px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">
+                                        Type</th>
+                                    <th
+                                        style="text-align: right; padding: 16px 24px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Dynamic rows via JS -->
+                                <tr>
+                                    <td colspan="4"
+                                        style="text-align: center; padding: 60px; color: var(--text-secondary);">
+                                        <i class="ph ph-ghost"
+                                            style="font-size: 3rem; margin-bottom: 16px; opacity: 0.3; display: block;"></i>
+                                        No activity found yet. Start sending emails to see your history!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- History Detail Side Drawer -->
+    <div id="historyDetailModal" class="history-drawer-overlay">
+        <div class="history-drawer">
+            <button id="closeHistoryModal" class="btn-icon"
+                style="position: absolute; right: 24px; top: 24px; color: var(--text-secondary);">
+                <i class="ph ph-x" style="font-size: 1.5rem;"></i>
+            </button>
+            <h2 id="modalTitle" class="text-gradient" style="font-size: 1.5rem; margin-bottom: 24px;">Activity Details
+            </h2>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; display: block;">Recipient</label>
+                    <div id="modalTo"
+                        style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; font-weight: 600;">
+                        alex@gmail.com</div>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; display: block;">Subject</label>
+                    <div id="modalSubject"
+                        style="padding: 12px; background: rgba(0,0,0,0.1); border-radius: 8px; font-weight: 500; color: var(--accent-gold);">
+                        Meeting Reminder</div>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; display: block;">Email
+                        Content</label>
+                    <div id="modalBody"
+                        style="padding: 20px; background: rgba(0,0,0,0.2); border-radius: 12px; font-size: 0.95rem; line-height: 1.6; min-height: 150px; max-height: 300px; overflow-y: auto; white-space: pre-wrap;">
+                        Hi Alex, just checking in about our sync next Tuesday.</div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                    <div id="modalDate" style="font-size: 0.8rem; color: var(--text-secondary);">3/29/2026, 1:20 PM
+                    </div>
+                    <span id="modalStatus" class="status-tag sent">Sent</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 32px; display: flex; gap: 12px;">
+                <button id="closeModalBtn" class="btn btn-secondary" style="flex: 1;">Close View</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        // ==================== HISTORY FROM BACKEND ====================
+        async function loadHistory() {
+            const token = localStorage.getItem("token");
+            const tableBody = document.getElementById("historyTableBody");
+
+            if (!token) {
+                tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 60px; color: var(--text-secondary);">
+                        Please <a href="login.html" style="color: var(--accent-gold);">login</a> to see your email history.
+                    </td>
+                </tr>`;
+                return;
+            }
+
+            try {
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+
+                const res = await fetch(`${apiRoot}/api/email/history`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                if (!res.ok) {
+                    throw new Error("Failed to load");
+                }
+
+                let data = [];
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response not JSON", e);
+                }
+
+                if (data.length === 0) {
+                    tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 60px; color: var(--text-secondary);">
+                            <i class="ph ph-ghost" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.3;"></i><br>
+                            No emails sent yet.<br>Start sending emails to see your history!
+                        </td>
+                    </tr>`;
+                    return;
+                }
+
+                let html = "";
+                data.forEach(email => {
+                    const dateStr = new Date(email.time).toLocaleString();
+                    html += `
+                    <tr style="cursor: pointer;" onclick="showDetail('${email.to}', '${email.subject || "No Subject"}', '${email.text.replace(/'/g, "\\'")}', '${dateStr}')">
+                        <td style="font-size: 0.85rem; color: var(--text-secondary);">${dateStr}</td>
+                        <td style="font-weight: 500;">To: ${email.to}</td>
+                        <td><span class="type-pill">Single</span></td>
+                        <td style="text-align: right;"><span class="status-tag sent">Sent</span></td>
+                    </tr>`;
+                });
+
+                tableBody.innerHTML = html;
+
+            } catch (err) {
+                console.error(err);
+                tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 60px; color: var(--accent-red);">
+                        Failed to load history.<br>Please login again.
+                    </td>
+                </tr>`;
+            }
+        }
+
+        function showDetail(to, subject, text, date) {
+            alert(`To: ${to}\nSubject: ${subject}\n\nMessage:\n${text}\n\nSent: ${date}`);
+        }
+
+        // Load history when page opens
+        document.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+</body>
+
+</html>

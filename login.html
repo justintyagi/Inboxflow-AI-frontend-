@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Emergency fallback for showToast if app.js fails to load
+        window.showToast = window.showToast || function(msg, type) {
+            console.log(`[${type}] ${msg}`);
+            alert(msg);
+        };
+    </script>
+</head>
+
+<body class="auth-page">
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo-container">
+                <i class="ph-fill ph-paper-plane-tilt splash-icon"></i>
+            </div>
+            <h1 class="splash-title">InboxFlow AI</h1>
+            <p class="splash-tagline">Never land in spam again.</p>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="auth-container">
+        <div class="glass-card auth-card">
+            <div class="auth-header" style="text-align: center; margin-bottom: 24px;">
+                <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 16px;">
+                    <i class="ph-fill ph-paper-plane-tilt" style="font-size: 2rem;"></i>
+                </a>
+                <h2>Welcome Back</h2>
+                <p class="text-muted">Sign in to your InboxFlow AI account.</p>
+            </div>
+
+            <form id="loginForm" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- Step 1: Credentials -->
+                <div id="step1">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="password" style="display: flex; justify-content: space-between;">
+                            Password
+                            <a href="forgot-password.html" style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem;">Forgot?</a>
+                        </label>
+                        <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" id="loginInitBtn" class="btn btn-primary btn-large w-full mt-4" style="width: 100%;">
+                        Log In
+                    </button>
+                </div>
+
+                <!-- Step 2: OTP Verification -->
+                <div id="step2" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <p class="text-muted">Security Check: We've sent a code to your email.</p>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="otp">Verification Code</label>
+                        <input type="text" id="otp" class="form-input" placeholder="000000" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px;">
+                    </div>
+                    <button type="submit" id="verifyLoginBtn" class="btn btn-primary btn-large w-full" style="width: 100%;">
+                        Verify & Access Dashboard
+                    </button>
+                    <p style="text-align: center; margin-top: 16px; font-size: 0.85rem;">
+                        Didn't get the code? <a href="#" id="resendLoginOtp" style="color: var(--accent-blue); text-decoration: none;">Resend Code</a>
+                    </p>
+                </div>
+            </form>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <p class="text-muted" style="font-size: 0.9rem;">
+                    Don't have an account? <a href="register.html"
+                        style="color: var(--accent-gold); font-weight: 600; text-decoration: none;">Sign Up</a>
+                </p>
+                <a href="index.html"
+                    style="display: inline-block; margin-top: 16px; font-size: 0.85rem; color: var(--text-secondary); text-decoration: none;">
+                    <i class="ph ph-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme toggler for auth pages (floating) -->
+    <button id="themeToggle" class="icon-btn floating-theme-btn" aria-label="Toggle Theme"
+        style="position: absolute; bottom: 24px; right: 24px; background: var(--bg-surface-glass); border-radius: 50%; padding: 12px; backdrop-filter: blur(12px);">
+        <i class="ph ph-sun" id="themeIcon"></i>
+    </button>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        // Check login on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.checkAuth === 'function' && window.checkAuth()) {
+                console.log("✅ User already authenticated, redirecting...");
+                window.location.href = "dashboard.html";
+            }
+        });
+    </script>
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const loginInitBtn = document.getElementById("loginInitBtn");
+        const verifyLoginBtn = document.getElementById("verifyLoginBtn");
+        const step1 = document.getElementById("step1");
+        const step2 = document.getElementById("step2");
+
+        // STEP 1: Verify Password and Trigger OTP
+        window.handleLoginInit = async function(e) {
+            if (e) e.preventDefault();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value.trim();
+
+            if (!email || !password) {
+                window.showToast("Please enter your email and password.", "warning");
+                return;
+            }
+
+            loginInitBtn.disabled = true;
+            loginInitBtn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Checking account...`;
+
+            try {
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+                console.log(`📡 Sending login-init to: ${apiRoot}/api/auth/login-init`);
+                
+                const res = await fetch(`${apiRoot}/api/auth/login-init`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response not JSON", e);
+                }
+
+                if (res.ok) {
+                    step1.style.display = "none";
+                    step2.style.display = "block";
+                    window.showToast("Verification code sent to your email.", "success");
+                    
+                    setTimeout(() => document.getElementById("otp").focus(), 100);
+                    startLoginResendTimer();
+                } else if (res.status === 401) {
+                    window.showToast("Invalid email or password.", "error");
+                    loginInitBtn.disabled = false;
+                    loginInitBtn.innerHTML = "Log In";
+                } else {
+                    if (data && data.otp) {
+                        step1.style.display = "none";
+                        step2.style.display = "block";
+                        document.getElementById("otp").value = data.otp;
+                        window.showToast("SMTP Fallback: Using code from console.", "warning");
+                        setTimeout(() => document.getElementById("otp").focus(), 100);
+                        startLoginResendTimer();
+                    } else {
+                        window.showToast(data.message || "Login failed (Server error)", "error");
+                        loginInitBtn.disabled = false;
+                        loginInitBtn.innerHTML = "Log In";
+                    }
+                }
+            } catch (err) {
+                console.error("Login init error:", err);
+                window.showToast("Server connection failed. Is the backend running?", "error");
+                loginInitBtn.disabled = false;
+                loginInitBtn.innerHTML = "Log In";
+            }
+        };
+
+        // STEP 2: Final OTP Verification
+        window.handleVerifyLogin = async function() {
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const otp = document.getElementById("otp").value.trim();
+
+            if (!otp) {
+                window.showToast("Please enter the verification code", "warning");
+                return;
+            }
+
+            verifyLoginBtn.disabled = true;
+            verifyLoginBtn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Verifying...`;
+
+            try {
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+
+                const res = await fetch(`${apiRoot}/api/auth/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, otp })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response not JSON", e);
+                }
+
+                if (res.ok) {
+                    localStorage.setItem("token", data.token);
+                    if(data.user) {
+                        localStorage.setItem("profileName", data.user.name);
+                        localStorage.setItem("profileEmail", data.user.email);
+                        const primaryAcc = { id: Date.now(), email: data.user.email, provider: 'gmail', label: 'primary', status: 'connected' };
+                        const allAccounts = [primaryAcc, ...(data.user.linkedAccounts || [])];
+                        localStorage.setItem('connectedAccounts', JSON.stringify(allAccounts));
+                    }
+                    window.showToast("Authentication successful! Redirecting...", "success");
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 1500);
+                } else {
+                    window.showToast(data.message || "Invalid code", "error");
+                    verifyLoginBtn.disabled = false;
+                    verifyLoginBtn.innerText = "Verify & Access Dashboard";
+                }
+            } catch (err) {
+                console.error("Verify login error:", err);
+                window.showToast("Authentication failed. Server unreachable on port 5000.", "error");
+                verifyLoginBtn.disabled = false;
+                verifyLoginBtn.innerText = "Verify & Access Dashboard";
+            }
+        };
+
+        // Proper event delegation
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (step1.style.display !== "none") {
+                window.handleLoginInit(e);
+            } else {
+                window.handleVerifyLogin(e);
+            }
+        });
+
+        // Also handle the Log In button explicitly if needed
+        loginInitBtn.addEventListener("click", window.handleLoginInit);
+        verifyLoginBtn.addEventListener("click", window.handleVerifyLogin);
+
+        // Numeric restriction for OTP input
+        document.getElementById("otp").addEventListener("input", (e) => {
+            e.target.value = e.target.value.replace(/\D/g, "");
+        });
+
+        // Add Enter key support for OTP input
+        document.getElementById("otp").addEventListener("keyup", (e) => {
+            if (e.key === "Enter") {
+                window.handleVerifyLogin();
+            }
+        });
+
+        let loginResendTimer;
+        function startLoginResendTimer() {
+            const resendBtn = document.getElementById("resendLoginOtp");
+            const originalText = "Resend";
+            let seconds = 60;
+            
+            resendBtn.style.pointerEvents = "none";
+            resendBtn.style.opacity = "0.5";
+            
+            clearInterval(loginResendTimer);
+            loginResendTimer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(loginResendTimer);
+                    resendBtn.innerText = originalText;
+                    resendBtn.style.pointerEvents = "auto";
+                    resendBtn.style.opacity = "1";
+                } else {
+                    resendBtn.innerText = `Resend in ${seconds}s`;
+                }
+            }, 1000);
+        }
+
+        document.getElementById("resendLoginOtp").onclick = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value.trim();
+            
+            if(!email || !password) {
+                 step2.style.display = "none";
+                 step1.style.display = "block";
+                 return;
+            }
+
+            window.showToast("Requesting new code...", "info");
+            
+            try {
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+                const res = await fetch(`${apiRoot}/api/auth/login-init`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                if(res.ok) {
+                    window.showToast("New code sent!", "success");
+                    startLoginResendTimer();
+                    document.getElementById("otp").value = "";
+                    document.getElementById("otp").focus();
+                } else {
+                    const data = await res.json();
+                    window.showToast(data.message || "Resend failed", "error");
+                }
+            } catch(err) {
+                window.showToast("Server error during resend", "error");
+            }
+        };
+    </script>
+</body>
+
+</html>

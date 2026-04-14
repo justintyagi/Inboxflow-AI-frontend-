@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Send | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link" data-path="index.html">
+                    <i class="ph ph-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" data-path="dashboard.html">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="compose.html" class="nav-link" data-path="compose.html">
+                    <i class="ph ph-pen-nib"></i>
+                    <span>Compose</span>
+                </a>
+                <a href="bulksend.html" class="nav-link" data-path="bulksend.html">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                    <span>Bulk Send</span>
+                </a>
+                <a href="history.html" class="nav-link" data-path="history.html">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </a>
+                <a href="about.html" class="nav-link" data-path="about.html">
+                    <i class="ph ph-info"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="nav-link icon-btn" aria-label="Toggle Theme">
+                    <i class="ph ph-sun" id="themeIcon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <a href="account.html" class="nav-link" data-path="account.html">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Account</span>
+                </a>
+                <a href="#" onclick="logout(); return false;" class="nav-link">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="mobile-header mobile-only">
+                <button id="openSidebar" class="icon-btn" aria-label="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </header>
+
+            <section class="view-section">
+                <!-- Top Header -->
+                <header class="view-header" style="margin-bottom: 24px;">
+                    <h2 style="font-size: 1.5rem; color: var(--accent-gold);">Bulk Send</h2>
+                    <p class="text-muted" style="font-size: 0.9rem;">Send emails to multiple recipients</p>
+                </header>
+
+                <div class="bulk-grid"
+                    style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 24px; align-items: stretch;">
+
+                    <!-- Left Column: Bulk Email Campaign Form -->
+                    <div class="glass-card" style="display: flex; flex-direction: column; gap: 16px;">
+                        <h3 style="margin-bottom: 8px;">Bulk Email Campaign</h3>
+
+                        <!-- AI Generator Block -->
+                        <div
+                            style="background: rgba(244, 199, 83, 0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(244, 199, 83, 0.2);">
+                            <h4 style="margin-bottom: 12px; font-size: 0.9rem; color: var(--accent-gold);">
+                                <i class="ph-fill ph-magic-wand"></i> Ask AI to write your campaign
+                            </h4>
+                            <div style="display: flex; gap: 12px;">
+                                <input type="text" id="aiPrompt" class="form-input flex-1"
+                                    placeholder="e.g., Write a cold outreach email offering SEO services...">
+                                <button id="aiGenerateBtn" class="btn btn-secondary">
+                                    <i class="ph-bold ph-sparkle"></i> Generate Draft
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Sender Selection -->
+                        <div class="form-group">
+                            <label for="bulkSenderSelect"
+                                style="display: flex; justify-content: space-between; align-items: center;">
+                                Send From
+                                <div style="display: flex; gap: 12px; align-items: center;">
+                                    <span id="bulkAddAccountBtn" style="font-size: 0.75rem; color: var(--accent-blue); cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 4px; background: rgba(0, 120, 212, 0.1);"><i class="ph-bold ph-plus"></i> Link New</span>
+                                    <span style="font-size: 0.7rem; color: var(--accent-gold);"><i class="ph-bold ph-shield-check"></i> Verified</span>
+                                </div>
+                            </label>
+                            <select id="bulkSenderSelect" class="form-input" style="cursor: pointer;">
+                                <!-- Connected accounts will be injected here -->
+                            </select>
+                            
+                            <!-- Identity Preview -->
+                            <div id="sendingIdentityPreview" style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px dashed var(--border-glass); margin-top: 12px; display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent-gold); color: black; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem;" id="senderInitial">?</div>
+                                <div>
+                                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);" id="senderEmailDisplay">Loading...</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary);">Active Sending Identity</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <label for="bulkSubject"
+                                style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">Subject</label>
+                            <input type="text" id="bulkSubject" class="form-input"
+                                placeholder="Campaign subject line...">
+                        </div>
+
+                        <div class="form-group flex-1">
+                            <label for="bulkBody"
+                                style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">Message
+                                Body</label>
+                            <textarea id="bulkBody" class="form-input form-textarea"
+                                placeholder="Write your message. Use {{name}} for personalization..."
+                                style="min-height: 150px;"></textarea>
+                        </div>
+
+
+
+                        <div class="form-group">
+                            <label for="bulkRecipients"
+                                style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">Recipients
+                                — One per line or comma separated</label>
+                            <textarea id="bulkRecipients" class="form-input form-textarea"
+                                placeholder="alice@gmail.com&#10;bob@outlook.com&#10;carol@company.org"
+                                style="min-height: 100px; font-family: monospace;"></textarea>
+                            <div
+                                style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.85rem; color: var(--text-secondary);">
+                                <span id="bulkRecipientCount">0 recipients</span>
+                                <a href="#" id="loadSampleBtn"
+                                    style="color: var(--accent-gold); text-decoration: none;">Load sample</a>
+                            </div>
+                        </div>
+
+                        <!-- Warmup & Throttle Settings -->
+                        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-glass);">
+                            <label
+                                style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); display: block; margin-bottom: 16px;">Warmup
+                                &amp; Throttle Settings</label>
+
+                            <!-- Slider 1 -->
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 0.9rem; color: var(--text-secondary); width: 120px;">Emails /
+                                    Hour</span>
+                                <input type="range" id="throttleRate" class="custom-slider" min="10" max="500"
+                                    value="100" style="flex: 1; margin: 0 16px;">
+                                <span id="throttleRateVal"
+                                    style="font-weight: 600; font-family: monospace; width: 40px; text-align: right; color: var(--accent-gold);">100</span>
+                            </div>
+                            <!-- Slider 2 -->
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 0.9rem; color: var(--text-secondary); width: 120px;">Delay
+                                    (seconds)</span>
+                                <input type="range" id="throttleDelay" class="custom-slider" min="1" max="60" value="10"
+                                    style="flex: 1; margin: 0 16px;">
+                                <span id="throttleDelayVal"
+                                    style="font-weight: 600; font-family: monospace; width: 40px; text-align: right; color: var(--accent-gold);">10s</span>
+                            </div>
+                            <!-- Slider 3 -->
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                                <span style="font-size: 0.9rem; color: var(--text-secondary); width: 120px;">Daily
+                                    Max</span>
+                                <input type="range" id="throttleDaily" class="custom-slider" min="50" max="2000"
+                                    value="300" style="flex: 1; margin: 0 16px;">
+                                <span id="throttleDailyVal"
+                                    style="font-weight: 600; font-family: monospace; width: 40px; text-align: right; color: var(--accent-gold);">300</span>
+                            </div>
+
+                            <p style="font-size: 0.85rem; color: var(--accent-gold);"><i class="ph-fill ph-check-circle"
+                                    style="vertical-align: middle;"></i> Safe zone: Good settings for inbox placement.
+                            </p>
+                        </div>
+
+
+                        <button id="startBulkBtn" class="btn btn-primary btn-large w-full mt-4"
+                            style="width: 100%;">Start Campaign</button>
+
+                    </div>
+
+                    <!-- Right Column: Live Data -->
+                    <div style="display: flex; flex-direction: column; gap: 24px;">
+
+                        <!-- Mini Stats Grid -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="glass-card stat-mini">
+                                <span class="stat-mini-label text-muted"
+                                    style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">Total</span>
+                                <h3 id="statTotal" style="font-size: 1.8rem; margin-top: 8px;">0</h3>
+                            </div>
+                            <div class="glass-card stat-mini">
+                                <span class="stat-mini-label text-muted"
+                                    style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">Sent</span>
+                                <h3 id="statSent"
+                                    style="font-size: 1.8rem; margin-top: 8px; color: var(--accent-gold);">0</h3>
+                            </div>
+                            <div class="glass-card stat-mini">
+                                <span class="stat-mini-label text-muted"
+                                    style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">Failed</span>
+                                <h3 id="statFailed"
+                                    style="font-size: 1.8rem; margin-top: 8px; color: var(--accent-red);">0</h3>
+                            </div>
+                            <div class="glass-card stat-mini">
+                                <span class="stat-mini-label text-muted"
+                                    style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">Remaining</span>
+                                <h3 id="statRemaining" style="font-size: 1.8rem; margin-top: 8px;">0</h3>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Block -->
+                        <div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px;">
+                                <span class="text-muted">Campaign Progress</span>
+                                <span id="bulkProgressText">0%</span>
+                            </div>
+                            <div class="progress-bar" style="height: 10px; border-radius: 5px;">
+                                <div id="bulkProgressFill" class="progress-fill"
+                                    style="background: linear-gradient(90deg, var(--accent-blue), #2563eb); border-radius: 5px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); margin-bottom: 16px; padding-bottom: 8px;">
+                            <h3 style="font-size: 1rem; margin: 0;">Live Queue</h3>
+                            <div style="display: flex; gap: 8px; font-size: 0.75rem;">
+                                <span
+                                    style="padding: 2px 8px; background: rgba(234, 67, 53, 0.1); color: #ea4335; border-radius: 4px; border: 1px solid rgba(234, 67, 53, 0.2);"><i
+                                        class="ph-bold ph-google-logo"></i> Gmail</span>
+                                <span
+                                    style="padding: 2px 8px; background: rgba(0, 120, 212, 0.1); color: #0078d4; border-radius: 4px; border: 1px solid rgba(0, 120, 212, 0.2);"><i
+                                        class="ph-bold ph-microsoft-outlook-logo"></i> Outlook</span>
+                            </div>
+                        </div>
+
+                        <!-- Table Header -->
+                        <div
+                            style="display: flex; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; padding: 0 8px;">
+                            <div style="flex: 2;">Email</div>
+                            <div style="flex: 1;">Status</div>
+                            <div style="flex: 1; text-align: right;">Time</div>
+                        </div>
+
+                        <!-- Table Body (Scrollable) -->
+                        <div id="liveQueueBody"
+                            style="background: rgba(0,0,0,0.15); border: 1px solid var(--border-glass); border-radius: 8px; flex: 1; min-height: 200px; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                            <div id="queueEmpty"
+                                style="text-align: center; color: var(--text-secondary); margin: auto; font-size: 0.9rem;">
+                                No emails queued yet
+                            </div>
+                            <!-- Rows will be injected here via JS -->
+                        </div>
+                    </div>
+
+                </div>
+
+    </div>
+    </section>
+    </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        // Bulk Recipient Counter
+        const bulkRecipients = document.getElementById('bulkRecipients');
+        const bulkRecipientCount = document.getElementById('bulkRecipientCount');
+        const loadSampleBtn = document.getElementById('loadSampleBtn');
+
+        if (bulkRecipients) {
+            bulkRecipients.addEventListener('input', () => {
+                const val = bulkRecipients.value.trim();
+                const list = val.split(/[\n,;]/).map(item => item.trim()).filter(item => item.includes('@'));
+                bulkRecipientCount.innerText = `${list.length} recipients`;
+            });
+        }
+
+        if (loadSampleBtn) {
+            loadSampleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                bulkRecipients.value = "ceo@startup.com\nmarketing@agency.io\nsales@enterprise.net\nfounder@tech.co\ncontact@domain.org";
+                bulkRecipientCount.innerText = "5 recipients";
+            });
+        }
+
+        // Slider value synchronization
+        const throttleRate = document.getElementById('throttleRate');
+        const throttleRateVal = document.getElementById('throttleRateVal');
+        const throttleDelay = document.getElementById('throttleDelay');
+        const throttleDelayVal = document.getElementById('throttleDelayVal');
+        const throttleDaily = document.getElementById('throttleDaily');
+        const throttleDailyVal = document.getElementById('throttleDailyVal');
+
+        if (throttleRate) throttleRate.addEventListener('input', () => throttleRateVal.innerText = throttleRate.value);
+        if (throttleDelay) throttleDelay.addEventListener('input', () => throttleDelayVal.innerText = throttleDelay.value + 's');
+        if (throttleDaily) throttleDaily.addEventListener('input', () => throttleDailyVal.innerText = throttleDaily.value);
+
+        // ==================== IDENTITY PREVIEW LOGIC ====================
+        const bulkSenderSelect = document.getElementById('bulkSenderSelect');
+        const senderEmailDisplay = document.getElementById('senderEmailDisplay');
+        const senderInitial = document.getElementById('senderInitial');
+
+        function updateIdentityPreview() {
+            const email = bulkSenderSelect.value;
+            if (email === 'rotate') {
+                senderEmailDisplay.innerText = "Smart Account Rotation";
+                senderInitial.innerText = "✨";
+                senderInitial.style.background = "var(--accent-blue)";
+            } else if (email) {
+                senderEmailDisplay.innerText = email;
+                senderInitial.innerText = email.charAt(0).toUpperCase();
+                senderInitial.style.background = "var(--accent-gold)";
+            } else {
+                senderEmailDisplay.innerText = "No account selected";
+                senderInitial.innerText = "?";
+                senderInitial.style.background = "var(--text-secondary)";
+            }
+        }
+
+        if (bulkSenderSelect) {
+            bulkSenderSelect.addEventListener('change', updateIdentityPreview);
+            // Initial update after a short delay to wait for app.js population
+            setTimeout(updateIdentityPreview, 100);
+        }
+
+        // ==================== MAIN BULK SEND LOGIC (POLLING) ====================
+        let pollingInterval = null;
+
+        document.getElementById('startBulkBtn').addEventListener('click', async () => {
+            const recipientsText = bulkRecipients.value.trim();
+            const subject = document.getElementById('bulkSubject').value.trim();
+            const body = document.getElementById('bulkBody').value.trim();
+            const delayValue = parseInt(throttleDelay.value);
+
+            if (!recipientsText || !subject || !body) {
+                window.showToast("Please fill Subject, Message Body, and Recipients", "warning");
+                return;
+            }
+
+            let recipients = recipientsText
+                .split(/[\n,;]/)
+                .map(email => email.trim())
+                .filter(email => email && email.includes('@'));
+
+            if (recipients.length === 0) {
+                window.showToast("No valid email addresses found", "error");
+                return;
+            }
+
+            const btn = document.getElementById('startBulkBtn');
+            const from = document.getElementById("bulkSenderSelect").value;
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                window.showToast("Authentication required", "error");
+                window.location.href = "login.html";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Initializing...`;
+            
+            // Reset UI for new campaign
+            document.getElementById('liveQueueBody').innerHTML = '';
+            document.getElementById('statTotal').innerText = recipients.length;
+            document.getElementById('statSent').innerText = '0';
+            document.getElementById('statFailed').innerText = '0';
+            document.getElementById('statRemaining').innerText = recipients.length;
+            document.getElementById('bulkProgressFill').style.width = '0%';
+            document.getElementById('bulkProgressText').innerText = '0%';
+
+            try {
+                    const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+
+                const res = await fetch(`${apiRoot}/api/email/bulk`, {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        from: from,
+                        subject: subject,
+                        text: body,
+                        recipients: recipients,
+                        delay: delayValue
+                    })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response not JSON", e);
+                }
+
+                if (res.ok) {
+                    window.showToast("Campaign started! Watching progress...", "success");
+                    startPolling(data.campaignId);
+                } else {
+                    window.showToast(data.message || "Failed to start", "error");
+                    btn.disabled = false;
+                    btn.innerText = "Start Campaign";
+                }
+            } catch (err) {
+                console.error(err);
+                window.showToast("Connection error", "error");
+                btn.disabled = false;
+                btn.innerText = "Start Campaign";
+            }
+        });
+
+        function startPolling(campaignId) {
+            const btn = document.getElementById('startBulkBtn');
+            btn.innerHTML = `<i class="ph-bold ph-broadcast animate-pulse"></i> Campaign Running...`;
+
+            if (pollingInterval) clearInterval(pollingInterval);
+            
+            pollingInterval = setInterval(async () => {
+                try {
+                        const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+                    const res = await fetch(`${apiRoot}/api/email/bulk-status/${campaignId}`);
+                    const status = await res.json();
+
+                    updateBulkUI(status);
+
+                    if (status.status === "completed") {
+                        clearInterval(pollingInterval);
+                        btn.disabled = false;
+                        btn.innerText = "Start Campaign";
+                        window.showToast("Campaign finished!", "success");
+                    }
+                } catch (e) {
+                    console.error("Polling error", e);
+                }
+            }, 1000);
+        }
+
+        function updateBulkUI(status) {
+            // Stats
+            document.getElementById('statSent').innerText = status.sent;
+            document.getElementById('statFailed').innerText = status.failed;
+            document.getElementById('statRemaining').innerText = status.total - (status.sent + status.failed);
+            
+            // Progress
+            const pct = Math.round(((status.sent + status.failed) / status.total) * 100);
+            document.getElementById('bulkProgressFill').style.width = `${pct}%`;
+            document.getElementById('bulkProgressText').innerText = `${pct}%`;
+
+            // Queue Table
+            const queueBody = document.getElementById('liveQueueBody');
+            if (status.queue && status.queue.length > 0) {
+                // Only render last 20 for performance, reverse to show newest first
+                const displayQueue = status.queue.slice(-20).reverse(); 
+                queueBody.innerHTML = displayQueue.map(item => `
+                    <div style="display: flex; gap: 8px; font-size: 0.85rem; padding: 8px; background: rgba(255,255,255,0.03); border-radius: 4px; border-left: 3px solid ${item.status === 'sent' ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                        <div style="flex: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.to}</div>
+                        <div style="flex: 1; text-transform: capitalize; color: ${item.status === 'sent' ? 'var(--accent-green)' : 'var(--accent-red)'}">${item.status}</div>
+                        <div style="flex: 1; text-align: right; opacity: 0.5;">${item.time}</div>
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Emergency fallback for showToast if app.js fails to load
+        window.showToast = window.showToast || function(msg, type) {
+            console.log(`[${type}] ${msg}`);
+            alert(msg);
+        };
+    </script>
+</head>
+
+<body class="auth-page">
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="auth-container">
+        <div class="glass-card auth-card">
+            <div class="auth-header" style="text-align: center; margin-bottom: 24px;">
+                <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 16px;">
+                    <i class="ph-fill ph-paper-plane-tilt" style="font-size: 2rem;"></i>
+                </a>
+                <h2>Start Your Free Trial</h2>
+                <p class="text-muted">Join thousands of marketers bypassing spam filters.</p>
+            </div>
+
+            <form id="registerForm" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- Step 1: Basic Info -->
+                <div id="step1">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" class="form-input" placeholder="Jane Doe" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+                        <div id="emailError" class="text-error" style="display: none; color: var(--accent-red); font-size: 0.8rem; margin-top: 4px; font-weight: 500;">
+                            <i class="ph ph-warning-circle"></i> This email is already registered.
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="button" id="sendOtpBtn" onclick="handleSendOtp()" class="btn btn-primary btn-large w-full mt-4" style="width: 100%;">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Step 2: OTP Verification -->
+                <div id="step2" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <p class="text-muted">We've sent a 6-digit code to <span id="displayEmail" style="color: var(--accent-gold); font-weight: 600;"></span></p>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="otp">Verification Code</label>
+                        <input type="text" id="otp" class="form-input" placeholder="000000" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 8px;">
+                    </div>
+                    <button type="button" id="verifyRegisterBtn" onclick="handleVerifyRegister()" class="btn btn-primary btn-large w-full" style="width: 100%;">
+                        Verify & Register
+                    </button>
+                    <p style="text-align: center; margin-top: 16px; font-size: 0.85rem;">
+                        Didn't get the code? <a href="#" id="resendOtp" style="color: var(--accent-blue); text-decoration: none;">Resend</a>
+                    </p>
+                </div>
+            </form>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <p class="text-muted" style="font-size: 0.9rem;">
+                    Already have an account? <a href="login.html"
+                        style="color: var(--accent-gold); font-weight: 600; text-decoration: none;">Log In</a>
+                </p>
+                <a href="index.html"
+                    style="display: inline-block; margin-top: 16px; font-size: 0.85rem; color: var(--text-secondary); text-decoration: none;">
+                    <i class="ph ph-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme toggler for auth pages (floating) -->
+    <button id="themeToggle" class="icon-btn floating-theme-btn" aria-label="Toggle Theme"
+        style="position: absolute; bottom: 24px; right: 24px; background: var(--bg-surface-glass); border-radius: 50%; padding: 12px; backdrop-filter: blur(12px);">
+        <i class="ph ph-sun" id="themeIcon"></i>
+    </button>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        // Check login on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.checkAuth === 'function' && window.checkAuth()) {
+                console.log("✅ User already authenticated, redirecting...");
+                window.location.href = "dashboard.html";
+            }
+        });
+    </script>
+    <script>
+        const registerForm = document.getElementById("registerForm");
+        const sendOtpBtn = document.getElementById("sendOtpBtn");
+        const step1 = document.getElementById("step1");
+        const step2 = document.getElementById("step2");
+        const displayEmail = document.getElementById("displayEmail");
+        const emailInput = document.getElementById("email");
+        const emailError = document.getElementById("emailError");
+
+        // Clear error on input
+        emailInput.addEventListener("input", () => {
+            emailInput.style.borderColor = "";
+            emailInput.style.boxShadow = "";
+            emailError.style.display = "none";
+            
+            // Reset button if it was changed to "Log In Instead"
+            if (sendOtpBtn.innerText.includes("Log In Instead")) {
+                sendOtpBtn.innerText = "Create Account";
+                sendOtpBtn.className = "btn btn-primary btn-large w-full mt-4";
+                sendOtpBtn.onclick = window.handleSendOtp;
+            }
+        });
+
+        // Emergency global handler (Aggressive Connection)
+        window.handleSendOtp = async function() {
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value.trim();
+
+            if (!name || !email || !password) {
+                window.showToast("Please fill in all fields.", "warning");
+                return;
+            }
+
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Sending...`;
+
+            try {
+                // Determine API root (handles port mismatch cases)
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+                
+                const res = await fetch(`${apiRoot}/api/auth/send-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, type: 'register' })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response was not JSON", e);
+                }
+
+                if (res.ok) {
+                    step1.style.display = "none";
+                    step2.style.display = "block";
+                    displayEmail.innerText = email;
+                    window.showToast("Verification code sent!", "success");
+                    
+                    setTimeout(() => document.getElementById("otp").focus(), 100);
+                    startResendTimer();
+                } else {
+                    if (data && data.otp) {
+                        step1.style.display = "none";
+                        step2.style.display = "block";
+                        displayEmail.innerText = email;
+                        document.getElementById("otp").value = data.otp;
+                        window.showToast("SMTP Error: Code retrieved from server console fallback.", "warning");
+                        setTimeout(() => document.getElementById("otp").focus(), 100);
+                        startResendTimer();
+                    } else {
+                        const emailInput = document.getElementById("email");
+                        const emailError = document.getElementById("emailError");
+
+                        if (res.status === 409) {
+                            emailInput.style.borderColor = "var(--accent-red)";
+                            emailInput.style.boxShadow = "0 0 10px rgba(239, 68, 68, 0.2)";
+                            emailError.style.display = "block";
+                            
+                            window.showToast("Email already exists. Redirecting to login...", "warning");
+                            
+                            sendOtpBtn.innerHTML = `<i class="ph ph-user"></i> Log In Instead`;
+                            sendOtpBtn.className = "btn btn-secondary btn-large w-full mt-4";
+                            sendOtpBtn.style.borderColor = "var(--accent-gold)";
+                            sendOtpBtn.onclick = () => window.location.href = "login.html";
+                            
+                            setTimeout(() => {
+                                window.location.href = "login.html";
+                            }, 3000);
+                        } else {
+                            const msg = data.message || "Failed to send OTP";
+                            window.showToast(msg, "error");
+                            sendOtpBtn.disabled = false;
+                            sendOtpBtn.innerText = "Create Account";
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Fetch error:", err);
+                window.showToast("Server connection failed. Ensure the backend is running on port 5000.", "error");
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.innerText = "Create Account";
+            }
+        };
+
+        // Keep the old listener too as a secondary backup
+        sendOtpBtn.addEventListener("click", window.handleSendOtp);
+
+
+        // Numeric restriction for OTP input
+        document.getElementById("otp").addEventListener("input", (e) => {
+            e.target.value = e.target.value.replace(/\D/g, "");
+        });
+
+        // Add Enter key support for OTP input
+        document.getElementById("otp").addEventListener("keyup", (e) => {
+            if (e.key === "Enter") {
+                registerForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // STEP 2: Final Registration
+        window.handleVerifyRegister = async function() {
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value.trim();
+            const otp = document.getElementById("otp").value.trim();
+
+            const verifyBtn = document.getElementById("verifyRegisterBtn");
+
+            if (!otp) {
+                window.showToast("Please enter the verification code.", "warning");
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = `<i class="ph-bold ph-circle-notch animate-spin"></i> Verifying...`;
+
+            try {
+                // Determine API root (handles port mismatch cases)
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+
+                const res = await fetch(`${apiRoot}/api/auth/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, password, otp })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response was not JSON", e);
+                }
+
+                if (res.ok) {
+                    localStorage.setItem("token", data.token);
+                    if(data.user) {
+                        localStorage.setItem("profileName", data.user.name);
+                        localStorage.setItem("profileEmail", data.user.email);
+                        
+                        // Detect provider
+                        const domain = data.user.email.split('@')[1]?.toLowerCase();
+                        let provider = 'gmail'; // default
+                        if (domain && (domain.includes('outlook') || domain.includes('hotmail') || domain.includes('live'))) {
+                            provider = 'outlook';
+                        }
+                        
+                        const primaryAcc = { 
+                            id: Date.now(), 
+                            email: data.user.email, 
+                            provider: provider, 
+                            label: 'primary', 
+                            status: 'connected' 
+                        };
+                        const allAccounts = [primaryAcc, ...(data.user.linkedAccounts || [])];
+                        localStorage.setItem('connectedAccounts', JSON.stringify(allAccounts));
+                    }
+
+                    window.showToast("Account created! Welcome to InboxFlow AI.", "success");
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 1500);
+                } else {
+                    window.showToast(data.message || "Registration failed", "error");
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerText = "Verify & Register";
+                }
+            } catch (err) {
+                console.error("Verification error:", err);
+                window.showToast("Server connection failed. Ensure backend is running.", "error");
+                verifyBtn.disabled = false;
+                verifyBtn.innerText = "Verify & Register";
+            }
+        };
+
+        // Form submit fallback
+        registerForm.onsubmit = (e) => {
+            e.preventDefault();
+            if (step1.style.display !== "none") {
+                window.handleSendOtp();
+            } else {
+                window.handleVerifyRegister();
+            }
+        };
+
+        let resendTimer;
+        function startResendTimer() {
+            const resendBtn = document.getElementById("resendOtp");
+            const originalText = "Resend Code";
+            let seconds = 60;
+            
+            resendBtn.style.pointerEvents = "none";
+            resendBtn.style.opacity = "0.5";
+            
+            clearInterval(resendTimer);
+            resendTimer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(resendTimer);
+                    resendBtn.innerText = originalText;
+                    resendBtn.style.pointerEvents = "auto";
+                    resendBtn.style.opacity = "1";
+                } else {
+                    resendBtn.innerText = `Resend in ${seconds}s`;
+                }
+            }, 1000);
+        }
+
+        document.getElementById("resendOtp").onclick = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            
+            window.showToast("Requesting new code...", "info");
+            
+            try {
+                const res = await fetch(`${apiRoot}/api/auth/send-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, type: 'register' })
+                });
+                
+                if (res.ok) {
+                    window.showToast("New code sent!", "success");
+                    startResendTimer();
+                    document.getElementById("otp").value = "";
+                    document.getElementById("otp").focus();
+                } else {
+                    const data = await res.json();
+                    window.showToast(data.message || "Resend failed", "error");
+                }
+            } catch (err) {
+                window.showToast("Server error during resend", "error");
+            }
+        };
+    </script>
+</body>
+
+</html>

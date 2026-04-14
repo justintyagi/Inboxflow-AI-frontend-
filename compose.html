@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compose & Schedule | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link" data-path="index.html">
+                    <i class="ph ph-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" data-path="dashboard.html">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="compose.html" class="nav-link" data-path="compose.html">
+                    <i class="ph ph-pen-nib"></i>
+                    <span>Compose</span>
+                </a>
+                <a href="bulksend.html" class="nav-link" data-path="bulksend.html">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                    <span>Bulk Send</span>
+                </a>
+                <a href="history.html" class="nav-link" data-path="history.html">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </a>
+                <a href="about.html" class="nav-link" data-path="about.html">
+                    <i class="ph ph-info"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="nav-link icon-btn" aria-label="Toggle Theme">
+                    <i class="ph ph-sun" id="themeIcon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <a href="account.html" class="nav-link" data-path="account.html">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Account</span>
+                </a>
+                <a href="#" onclick="logout(); return false;" class="nav-link">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="mobile-header mobile-only">
+                <button id="openSidebar" class="icon-btn" aria-label="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </header>
+
+            <section class="view-section">
+                <header class="view-header">
+                    <h2>Smart Compose & Schedule</h2>
+                    <p class="text-muted">Draft a new email with AI assistance, schedule delivery time, and bulk send.
+                    </p>
+                </header>
+
+                <div class="compose-grid">
+                    <!-- Editor Area -->
+                    <div class="editor-container glass-card">
+
+                        <!-- AI Prompt Section -->
+                        <div class="ai-prompt-box">
+                            <label for="aiPrompt"
+                                style="display:block; margin-bottom: 8px; font-weight: 600; color: var(--accent-gold);">
+                                <i class="ph-fill ph-magic-wand"></i> Ask AI to write for you
+                            </label>
+                            <div style="display: flex; gap: 12px;">
+                                <input type="text" id="aiPrompt" class="form-input flex-1"
+                                    placeholder="E.g., Write a follow-up email offering a 20% discount...">
+                                <button id="aiGenerateBtn" class="btn btn-gold animate-pulse-glow">
+                                    Generate Draft
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sender Selection -->
+                        <div class="form-group">
+                            <label for="senderAccountSelect"
+                                style="display: flex; justify-content: space-between; align-items: center;">
+                                Send From
+                                <span style="font-size: 0.7rem; color: var(--accent-gold);"><i
+                                        class="ph-bold ph-shield-check"></i> Verified Connection</span>
+                            </label>
+                            <select id="senderAccountSelect" class="form-input" style="cursor: pointer;">
+                                <!-- Connected accounts will be injected here -->
+                            </select>
+                        </div>
+
+                        <hr style="border: none; border-top: 1px solid var(--border-glass); margin: 8px 0;">
+
+                        <div class="form-group" style="position: relative;">
+                            <label for="recipientEmailAddr">
+                                To
+                                <span id="serviceDetect"
+                                    style="font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); margin-left: auto;">Detecting
+                                    service...</span>
+                            </label>
+                            <input type="email" id="recipientEmailAddr" class="form-input"
+                                placeholder="recipient@gmail.com or recipient@outlook.com" autocomplete="off">
+
+                            <!-- Custom Suggestions Dropdown -->
+                            <div id="emailSuggestions" class="suggestions-dropdown hidden"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="mailSubjectField">Subject</label>
+                            <input type="text" id="mailSubjectField" class="form-input"
+                                placeholder="Enter an engaging subject..." autocomplete="new-password">
+                        </div>
+                        <div class="form-group flex-1" style="position: relative;">
+                            <label for="emailBody"
+                                style="display: flex; justify-content: space-between; align-items: center;">
+                                Body
+                                <button id="aiImproveBtn" class="btn btn-secondary btn-small"
+                                    style="font-size: 0.75rem; border: 1px solid var(--accent-gold); color: var(--accent-gold);">
+                                    ✨ Improve Email
+                                </button>
+                            </label>
+                            <textarea id="emailBody" class="form-input form-textarea"
+                                placeholder="Start typing your email..."></textarea>
+                        </div>
+
+                        <div class="editor-footer mt-4">
+                            <div class="send-status-container hidden" id="sendStatusTimeline">
+                                <div class="timeline-step" id="step1">🕒 Initializing...</div>
+                                <div class="timeline-step" id="step2">📧 Routing via SMTP...</div>
+                                <div class="timeline-step" id="step3">✅ Delivered</div>
+                            </div>
+                            <div class="progress-container hidden" id="sendProgressContainer">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="sendProgressFill"></div>
+                                </div>
+                                <span class="progress-text" id="sendProgressText">Processing... 0%</span>
+                            </div>
+                            <button type="button" id="sendBtn" onclick="sendEmail()" class="btn btn-primary btn-large">
+                                <i class="ph ph-paper-plane-right"></i> Send Email
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Info / Spam Meter -->
+                    <div class="compose-sidebar">
+                        <div class="spam-meter-card glass-card">
+                            <h3>Spam Risk Meter</h3>
+                            <div class="meter-wrapper">
+                                <svg class="meter-svg" viewBox="0 0 100 50">
+                                    <path class="meter-bg" d="M 10 50 A 40 40 0 0 1 90 50" fill="none"
+                                        stroke-width="8" />
+                                    <path id="meterFill" class="meter-fill safe" d="M 10 50 A 40 40 0 0 1 90 50"
+                                        fill="none" stroke-width="8" stroke-dasharray="125" stroke-dashoffset="125" />
+                                </svg>
+                                <div class="meter-score">
+                                    <span id="spamScore">0</span>%
+                                </div>
+                            </div>
+                            <p id="spamStatus" class="spam-status safe-text">Excellent! Low spam risk.</p>
+
+                            <div class="spam-issues hidden" id="spamIssuesList">
+                                <h4>Detected Issues:</h4>
+                                <ul id="issuesList"></ul>
+                            </div>
+                        </div>
+
+                        <div class="tips-card glass-card mt-4">
+                            <h3><i class="ph-fill ph-lightbulb"></i> Pro Tips</h3>
+                            <ul class="tips-list">
+                                <li>Keep subjects under 50 characters.</li>
+                                <li>Personalize with recipient's name.</li>
+                                <li>Avoid excessive use of "FREE", "!!", or ALL CAPS.</li>
+                                <li>Ensure a healthy text-to-image ratio.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        async function sendEmail() {
+            const btn = document.getElementById("sendBtn");
+            btn.disabled = true;
+            btn.innerText = "Sending...";
+
+            const to = document.getElementById("recipientEmailAddr").value;
+            const subject = document.getElementById("mailSubjectField").value;
+            const text = document.getElementById("emailBody").value;
+            const from = document.getElementById("senderAccountSelect").value;
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                alert("Please login first");
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!to || !subject || !text) {
+                alert("Please fill all fields");
+                btn.disabled = false;
+                btn.innerText = "Send Email";
+                return;
+            }
+
+            try {
+                const apiRoot = window.location.port === "5000" ? "" : "https://inboxflow-ai-backend-pp7j.onrender.com";
+
+                const res = await fetch(`${apiRoot}/api/email/send`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ from, to, subject, text })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.warn("Response not JSON", e);
+                }
+
+                if (res.ok) {
+                    alert("Email sent successfully ✅");
+                    // Optional: clear form
+                    document.getElementById("recipientEmailAddr").value = "";
+                    document.getElementById("mailSubjectField").value = "";
+                    document.getElementById("emailBody").value = "";
+                } else {
+                    alert(data.message || "Failed to send email");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Server error while sending email");
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Send Email";
+        }
+    </script>
+</body>
+
+</html>

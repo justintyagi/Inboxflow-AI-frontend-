@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InboxFlow AI | Smart Email Assistant</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo-container">
+                <i class="ph-fill ph-paper-plane-tilt splash-icon"></i>
+            </div>
+            <h1 class="splash-title">InboxFlow AI</h1>
+            <p class="splash-tagline">Never land in spam again.</p>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link active" data-path="/index.html">
+                    <i class="ph ph-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" data-path="/dashboard.html">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="compose.html" class="nav-link" data-path="/compose.html">
+                    <i class="ph ph-pen-nib"></i>
+                    <span>Compose</span>
+                </a>
+                <a href="bulksend.html" class="nav-link" data-path="/bulksend.html">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                    <span>Bulk Send</span>
+                </a>
+                <a href="history.html" class="nav-link" data-path="/history.html">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </a>
+                <a href="about.html" class="nav-link" data-path="/about.html">
+                    <i class="ph ph-info"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="nav-link icon-btn" aria-label="Toggle Theme">
+                    <i class="ph ph-sun" id="themeIcon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <a href="account.html" class="nav-link" data-path="/account.html">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Account</span>
+                </a>
+                <a href="#" onclick="logout(); return false;" class="nav-link">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="mobile-header mobile-only">
+                <button id="openSidebar" class="icon-btn" aria-label="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </header>
+
+            <!-- Home / Landing View -->
+            <section class="view-section">
+                <div class="hero">
+                    <div class="hero-content">
+                        <div class="badge">✨ AI-Powered Email Intelligence</div>
+                        <h1 class="hero-title">Never land in <span class="text-gradient">spam</span> again.</h1>
+                        <p class="hero-subtitle">Compose, analyze, schedule, and bulk send highly personalized emails
+                            that bypass spam filters with cutting-edge AI.</p>
+                        <div class="hero-actions">
+                            <a href="register.html" class="btn btn-primary btn-large cta-btn">
+                                Get Started Free <i class="ph ph-arrow-right"></i>
+                            </a>
+                            <a href="dashboard.html" class="btn btn-secondary btn-large cta-btn">
+                                View Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="app.js"></script>
+</body>
+
+</html>

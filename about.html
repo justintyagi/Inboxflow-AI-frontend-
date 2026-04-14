@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | InboxFlow AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link" data-path="index.html">
+                    <i class="ph ph-house"></i>
+                    <span>Home</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" data-path="dashboard.html">
+                    <i class="ph ph-chart-line-up"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="compose.html" class="nav-link" data-path="compose.html">
+                    <i class="ph ph-pen-nib"></i>
+                    <span>Compose</span>
+                </a>
+                <a href="bulksend.html" class="nav-link" data-path="bulksend.html">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                    <span>Bulk Send</span>
+                </a>
+                <a href="history.html" class="nav-link" data-path="history.html">
+                    <i class="ph ph-clock-counter-clockwise"></i>
+                    <span>History</span>
+                </a>
+                <a href="about.html" class="nav-link active" data-path="about.html">
+                    <i class="ph ph-info"></i>
+                    <span>About</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="nav-link icon-btn" aria-label="Toggle Theme">
+                    <i class="ph ph-sun" id="themeIcon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+                <a href="account.html" class="nav-link" data-path="account.html">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Account</span>
+                </a>
+                <a href="#" onclick="logout(); return false;" class="nav-link">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="mobile-header mobile-only">
+                <button id="openSidebar" class="icon-btn" aria-label="Open menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <a href="index.html" class="logo">
+                    <i class="ph-fill ph-paper-plane-tilt"></i>
+                    <span>InboxFlow AI</span>
+                </a>
+            </header>
+
+            <section class="view-section">
+                <!-- Top Header -->
+                <header class="view-header" style="margin-bottom: 40px;">
+                    <h2 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 12px;">About InboxFlow AI</h2>
+                    <p class="text-muted" style="font-size: 1.1rem; max-width: 800px;">
+                        We are on a mission to revolutionize email marketing by combining powerful AI-driven anti-spam
+                        technology
+                        with seamless multi-account automation. InboxFlow AI ensures your professional communications
+                        always
+                        land exactly where they belong: in the inbox.
+                    </p>
+                </header>
+
+                <!-- Project Mission Cards -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 60px;">
+                    <div class="glass-card">
+                        <i class="ph ph-shield-check"
+                            style="font-size: 2.5rem; color: var(--accent-green); margin-bottom: 16px;"></i>
+                        <h3 style="margin-bottom: 12px;">Smart Anti-Spam</h3>
+                        <p class="text-muted" style="font-size: 0.9rem;">
+                            Our real-time scoring engine analyzes your content to identify and replace high-risk
+                            keywords,
+                            guaranteeing maximum deliverability.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <i class="ph ph-users-three"
+                            style="font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 16px;"></i>
+                        <h3 style="margin-bottom: 12px;">Multi-Account Sync</h3>
+                        <p class="text-muted" style="font-size: 0.9rem;">
+                            Connect multiple Gmail and Outlook profiles with a single secure login and rotate through
+                            them
+                            to bypass sending limits easily.
+                        </p>
+                    </div>
+                    <div class="glass-card">
+                        <i class="ph ph-lightning"
+                            style="font-size: 2.5rem; color: var(--accent-blue); margin-bottom: 16px;"></i>
+                        <h3 style="margin-bottom: 12px;">Automated Workflows</h3>
+                        <p class="text-muted" style="font-size: 0.9rem;">
+                            From human-like sending delays to bulk campaign automation, we provide the tools to scale
+                            your
+                            outreach professionally.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Team Section -->
+                <header style="margin-bottom: 32px;">
+                    <h2 style="font-size: 1.75rem; color: var(--text-primary); margin-bottom: 8px;">The Founding Team
+                    </h2>
+                    <div style="height: 4px; width: 60px; background: var(--accent-gold); border-radius: 2px;"></div>
+                </header>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px;">
+                    <!-- Kartik -->
+                    <div class="glass-card" style="text-align: center; padding: 40px 24px;">
+                        <div
+                            style="width: 100px; height: 100px; background: rgba(244, 199, 83, 0.1); border: 2px solid var(--accent-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                            <i class="ph ph-code" style="font-size: 3rem; color: var(--accent-gold);"></i>
+                        </div>
+                        <h3 style="margin-bottom: 4px;">Kartik</h3>
+                        <p
+                            style="color: var(--accent-gold); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 16px;">
+                            Frontend Developer</p>
+                        <p class="text-muted" style="font-size: 0.9rem; line-height: 1.6;">
+                            Student at HRIT University, pursuing B.Tech in AI & ML. Specialized in building
+                            high-fidelity, interactive user interfaces and modern design systems.
+                        </p>
+                    </div>
+
+                    <!-- Abhishek -->
+                    <div class="glass-card" style="text-align: center; padding: 40px 24px;">
+                        <div
+                            style="width: 100px; height: 100px; background: rgba(59, 130, 246, 0.1); border: 2px solid var(--accent-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                            <i class="ph ph-database" style="font-size: 3rem; color: var(--accent-blue);"></i>
+                        </div>
+                        <h3 style="margin-bottom: 4px;">Abhishek</h3>
+                        <p
+                            style="color: var(--accent-blue); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 16px;">
+                            Database Manager</p>
+                        <p class="text-muted" style="font-size: 0.9rem; line-height: 1.6;">
+                            Architect of scalable information systems. Ensures data integrity and high-performance
+                            storage solutions for millions of automated workflows.
+                        </p>
+                    </div>
+
+                    <!-- Justin -->
+                    <div class="glass-card" style="text-align: center; padding: 40px 24px;">
+                        <div
+                            style="width: 100px; height: 100px; background: rgba(239, 68, 68, 0.1); border: 2px solid var(--accent-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                            <i class="ph ph-gear" style="font-size: 3rem; color: var(--accent-red);"></i>
+                        </div>
+                        <h3 style="margin-bottom: 4px;">Justin</h3>
+                        <p
+                            style="color: var(--accent-red); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 16px;">
+                            Backend Developer</p>
+                        <p class="text-muted" style="font-size: 0.9rem; line-height: 1.6;">
+                            Engine and logic specialist. Maintains the core smart-sending algorithms and API
+                            integrations that power the project's automation suite.
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
